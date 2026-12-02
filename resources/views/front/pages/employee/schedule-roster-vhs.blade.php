@@ -1150,7 +1150,7 @@ $pdfUrl = $pdfUrl ?? (url('employee/schedule-roster/vhs/pdf') . '?month=' . urle
                             </span>
                         @endforeach
                     </div>
-                    <div class="calendar-board-note text-end mt-1">Sundays are blank; Bibirhat also keeps 2nd/4th Saturdays off</div>
+                    <div class="calendar-board-note text-end mt-1">Sundays are off. Bibirhat VHS is open on the 2nd and 4th Saturdays only.</div>
                 </div>
             </div>
             <div class="calendar-scroll">

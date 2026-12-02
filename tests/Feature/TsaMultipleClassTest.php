@@ -528,9 +528,19 @@ class TsaMultipleClassTest extends TestCase
         $this->assertDatabaseMissing('employee_schedule_rosters', [
             'employee_id' => 5,
             'branch_id' => 4,
+            'roster_date' => '2026-06-06',
+        ]);
+        $this->assertDatabaseHas('employee_schedule_rosters', [
+            'employee_id' => 5,
+            'branch_id' => 4,
             'roster_date' => '2026-06-13',
         ]);
         $this->assertDatabaseMissing('employee_schedule_rosters', [
+            'employee_id' => 5,
+            'branch_id' => 4,
+            'roster_date' => '2026-06-20',
+        ]);
+        $this->assertDatabaseHas('employee_schedule_rosters', [
             'employee_id' => 5,
             'branch_id' => 4,
             'roster_date' => '2026-06-27',
@@ -572,6 +582,11 @@ class TsaMultipleClassTest extends TestCase
         $this->assertDatabaseMissing('employee_schedule_rosters', [
             'employee_id' => 5,
             'branch_id' => 4,
+            'roster_date' => '2026-07-04',
+        ]);
+        $this->assertDatabaseHas('employee_schedule_rosters', [
+            'employee_id' => 5,
+            'branch_id' => 4,
             'roster_date' => '2026-07-11',
         ]);
         $this->assertDatabaseHas('employee_schedule_rosters', [
@@ -580,6 +595,33 @@ class TsaMultipleClassTest extends TestCase
             'roster_date' => '2026-07-11',
             'status' => 1,
         ]);
+    }
+
+    public function test_vhs_roster_calendar_uses_bibirhat_saturday_rules_for_existing_rows(): void
+    {
+        $month = Carbon::create(2026, 12, 1);
+        DB::table('employee_schedule_rosters')->insert([
+            $this->datedRosterRow(5, 'NVGI-0005', 'VHS TEACHER', 'VHS TEACHER', $month->copy()->day(5), '10:00', '15:00', 4),
+            $this->datedRosterRow(6, 'NVGI-0006', 'VHS TEACHER', 'VHS TEACHER', $month->copy()->day(5), '10:00', '15:00', 3, 'Rajarhat'),
+        ]);
+
+        $controller = app(EmployeeScheduleRosterController::class);
+        $getRows = new \ReflectionMethod($controller, 'getRosterRows');
+        $calendarDates = new \ReflectionMethod($controller, 'calendarDates');
+
+        $rows = $getRows->invoke($controller, 'VHS TEACHER', $month);
+        $this->assertSame([3], $rows->pluck('branch_id')->map(fn ($id) => (int) $id)->all());
+
+        foreach (['2026-12' => [5, 19], '2027-01' => [2, 16, 30]] as $monthValue => $offSaturdays) {
+            $dates = collect($calendarDates->invoke(
+                $controller,
+                Carbon::parse($monthValue . '-01'),
+                ['VHS TEACHER'],
+                ['Bibirhat']
+            ));
+            $this->assertSame($offSaturdays, $dates->where('is_saturday', true)
+                ->where('is_skipped_date', true)->pluck('date_label')->map(fn ($day) => (int) $day)->all());
+        }
     }
 
     public function test_vhs_teacher_roster_can_be_deleted_for_selected_branch(): void
@@ -646,7 +688,7 @@ class TsaMultipleClassTest extends TestCase
                     'in_time' => '10:00',
                     'out_time' => '15:00',
                 ],
-                '2026-06-06' => [
+                '2026-06-13' => [
                     'in_time' => '09:30',
                     'out_time' => '14:30',
                 ],
@@ -669,7 +711,7 @@ class TsaMultipleClassTest extends TestCase
             'employee_id' => 5,
             'category' => 'VHS TEACHER',
             'branch_id' => 4,
-            'roster_date' => '2026-06-06',
+            'roster_date' => '2026-06-13',
             'in_time' => '09:30',
             'out_time' => '14:30',
             'status' => 1,

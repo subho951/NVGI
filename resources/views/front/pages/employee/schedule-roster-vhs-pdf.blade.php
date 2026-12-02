@@ -221,7 +221,7 @@ $selectedEmployeeLabel = $selectedEmployeeLabel ?? '';
         <h1 class="title">VHS Teacher Schedule Roster</h1>
         <div class="subtitle">{{ $selectedMonthLabel }} | {{ $monthStartDate->format('d-m-Y') }} to {{ $monthEndDate->format('d-m-Y') }}</div>
         <div class="subtitle">Branch: {{ $selectedBranchLabel ?: 'All' }} | Employee: {{ $selectedEmployeeLabel ?: 'All' }}</div>
-        <div class="note">Sundays and 2nd/4th Saturdays are shown blank. Generated shift rows are locked.</div>
+        <div class="note">Sundays are off. Bibirhat VHS is open on the 2nd and 4th Saturdays only. Generated shift rows are locked.</div>
         <div class="legend">
             @foreach($branchColorLegend as $legend)
                 <span class="legend-item">

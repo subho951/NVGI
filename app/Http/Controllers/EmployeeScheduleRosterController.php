@@ -1378,7 +1378,17 @@ class EmployeeScheduleRosterController extends Controller
             ->orderBy('roster_date', 'ASC')
             ->orderBy('employee_no', 'ASC')
             ->orderBy('branch_name', 'ASC')
-            ->get();
+            ->get()
+            ->reject(function ($row) use ($category) {
+                if ($category !== self::VHS_TEACHER || strcasecmp((string) $row->branch_name, 'Bibirhat') !== 0) {
+                    return false;
+                }
+
+                $date = Carbon::parse($row->roster_date);
+
+                return $date->isSaturday() && !$this->isVhsWorkingDateForBranches($date, [$row->branch_name]);
+            })
+            ->values();
     }
 
     private function rosterBranchOptionsForCategory(string $category): array
@@ -1978,13 +1988,14 @@ class EmployeeScheduleRosterController extends Controller
             return true;
         }
 
-        $saturdayNumber = (int) ceil($date->day / 7);
-        if (!in_array($saturdayNumber, [2, 4], true)) {
-            return true;
-        }
+        $isSecondOrFourthSaturday = in_array((int) ceil($date->day / 7), [2, 4], true);
 
-        return collect($branchNames)->contains(function ($branchName) {
-            return strcasecmp((string) $branchName, 'Rajarhat') === 0;
+        return collect($branchNames)->contains(function ($branchName) use ($isSecondOrFourthSaturday) {
+            return match (strtolower((string) $branchName)) {
+                'bibirhat' => $isSecondOrFourthSaturday,
+                'rajarhat' => true,
+                default => !$isSecondOrFourthSaturday,
+            };
         });
     }
 
